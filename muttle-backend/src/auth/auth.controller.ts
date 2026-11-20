@@ -13,13 +13,13 @@ import type { Response } from 'express';
 export class AuthController {
     constructor(private readonly authService: AuthService, private readonly userService: UserService) {}
 
-    @UseGuards(JwtAuthGuard, RolesGuard)
+    @UseGuards(JwtRefreshGuard, RolesGuard)
     @Roles([Role.ADMIN, Role.USER])
     @Post('/logout')
     async logout(@Request() req: any, @Res({ passthrough: true }) res: Response) {
         const token = req.cookies['refresh_token'];
+        await this.userService.revokeToken(token)
         res.clearCookie('refresh_token', { path: "/" });
-        this.userService.revokeToken(token)
         return { success: true }
     }
 
@@ -49,8 +49,8 @@ export class AuthController {
         }
     }
 
-    @UseGuards(JwtRefreshGuard)
-    @Public()
+    @UseGuards(JwtRefreshGuard, RolesGuard)
+    @Roles([Role.ADMIN, Role.USER])
     @Get('/refresh-session')
     async refreshSession(@Request() req: any, @Res({passthrough: true}) res: Response) {
         const oldToken = req.cookies['refresh_token'];

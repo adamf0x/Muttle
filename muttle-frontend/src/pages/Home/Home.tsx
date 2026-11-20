@@ -11,6 +11,7 @@ export default function Home() {
     const [searchParams, setSearchParams] = useSearchParams();
 
     useEffect(() => {
+        if (!searchParams.has('token')) return;
         const newParams = new URLSearchParams(searchParams);
         newParams.delete("token");
         setSearchParams(newParams, {replace: true});
