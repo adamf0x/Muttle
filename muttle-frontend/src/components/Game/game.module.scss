@@ -1,0 +1,147 @@
+
+.gameContainer {
+    width: auto;
+    height: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 20px;
+    margin-top: 2em;
+    padding-bottom: 1em;
+}
+
+.dogImage {
+    width: 20vw;
+    max-width: 300px;
+    max-height: 500px;
+}
+
+.guessesContainer {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.autocomplete{
+    width: 25vw;
+}
+
+.boxBlank {
+    background-color: grey;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 10px;
+}
+
+.boxCorrect {
+    background-color: green;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 10px;
+}
+
+
+.boxIncorrect {
+    background-color: red;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 10px;
+}
+
+.gameForm {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.hintDialogueBox > * {
+    padding: 1em;
+    padding-inline: 3em;
+}
+
+.gameOverModal > div > div {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
+}
+
+.hintButtonContainer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.imageContainer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.hintModal > * > *{
+    display: flex;
+    padding: 1em;
+    button {
+        margin: 20px;
+    }
+}
+
+.hintDialogueBox {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-grow: column;
+    flex-wrap: wrap;
+}
+
+.breedImage {
+    width: 100px;
+    height: 100px;
+}
+
+.correctBreedsContainer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.breedItem {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: center;
+    align-items: center;
+}
+
+@media (max-width: 1250px){
+    .hintButtonContainer{
+        left: 29%;
+    }
+}
+
+@media (max-width: 800px){
+    .dogImage {
+        width: 30vw;
+    }
+    .autocomplete {
+        width: 40vw;
+    }
+    .guessesContainer {
+        width: 50vw;
+    }
+    .hintButtonContainer {
+        left: 0;
+    }
+    .breedImage {
+        width: 80px;
+        height: 80px;
+    }
+    .correctBreedsContainer {
+        flex-direction: column;
+    }
+}

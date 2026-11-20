@@ -1,0 +1,14 @@
+.navContainerOuter {
+    display: flex;
+    flex-direction: row;
+    align-content: center;
+    justify-content: space-between;
+}
+
+.navLogo {
+    color: white;
+    font-size: 3rem;
+    font-weight: bold;
+    font-family:Arial, Helvetica, sans-serif;
+    text-decoration: none;
+}

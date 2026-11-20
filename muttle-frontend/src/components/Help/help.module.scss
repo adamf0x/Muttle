@@ -1,0 +1,18 @@
+.textContainer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    padding: 1em;
+}
+
+.textBody {
+    display: flex;
+    flex-direction: column;
+    padding: 30px;
+}
+
+.textBody > * {
+    padding-block: 0.5em;
+}
+

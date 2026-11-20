@@ -1,0 +1,48 @@
+{
+  "name": "muttle-frontend-new",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@fontsource/roboto": "^5.3.0",
+    "@marsidev/react-turnstile": "^1.6.3",
+    "@mui/icons-material": "^9.4.0",
+    "@mui/material": "^9.4.0",
+    "@tanstack/react-form": "^1.33.5",
+    "@tanstack/react-query": "^5.104.1",
+    "axios": "^1.20.0",
+    "cavimg": "^1.0.2",
+    "js-cookie": "^3.0.8",
+    "localforage": "^1.10.0",
+    "react": "^19.2.8",
+    "react-confetti-boom": "^2.0.1",
+    "react-dom": "^19.2.8",
+    "react-router": "^8.4.0"
+  },
+  "devDependencies": {
+    "@iconify/json": "^2.2.539",
+    "@react-router/dev": "^8.4.0",
+    "@svgr/core": "^8.1.0",
+    "@svgr/plugin-jsx": "^8.1.0",
+    "@types/js-cookie": "^3.0.6",
+    "@types/node": "^24.19.1",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@vitejs/plugin-react": "^6.1.1",
+    "date-fns": "^4.4.0",
+    "oxlint": "^1.81.0",
+    "sass": "^1.105.1",
+    "typescript": "~6.0.2",
+    "unplugin-icons": "^24.0.0",
+    "vite": "^8.3.0",
+    "vite-plugin-react-icons": "^0.2.0"
+  }
+}
