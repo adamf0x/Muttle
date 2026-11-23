@@ -24,7 +24,6 @@ export class UserDayPlayService {
             }
             const won = correctBreeds.every((breed) => existingPlay.guesses.includes(breed))
             if (won) {
-                console.log("won")
                 existingPlay.won = true;
             } else if (existingPlay.guesses.length == 8 && !won ) {
                 existingPlay.won = false;

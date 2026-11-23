@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Get, Delete, Request, UseGuards } from '@nestjs/common';
+import { Controller, Post, Body, Get, Delete, Request, UseGuards, Query } from '@nestjs/common';
 import { DayService } from './day.service.js'
 import { Day } from './day.entity.js';
 import { Public } from '../auth/decorators/public.decorator.js';
@@ -13,14 +13,13 @@ export class DayController {
 
     @Public()
     @Get('/all-days')
-    async findAll(): Promise<Day[]> {
-        return this.dayService.findAll();
+    async findAll(@Request() req: any, @Query('page') page: number) {
+        return this.dayService.findAll(page);
     }
 
     @Public()
     @Get('/find-one/:date') 
     async findOne(@Request() req: any): Promise<Day | null> {
-        this.dayService.updateOne(req.params.date, "https://preview.redd.it/not-exactly-what-i-was-expecting-v0-oi5u9411ygzh1.jpeg?width=1080&crop=smart&auto=webp&s=fd5cac980aadbf5f0323f39aafdeef398b1b00ef", null)
         return this.dayService.findOne(req.params.date)
     }
 
@@ -43,7 +42,6 @@ export class DayController {
     if(body.breedNames.length === 0) {
         throw new Error("breeds cannot be empty")
     }
-        console.log("here")
         return this.dayService.createOne(body.imageUrl, body.breedNames);
     }
 
