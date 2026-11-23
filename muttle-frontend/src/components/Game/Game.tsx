@@ -48,9 +48,6 @@ export default function Game( { mode } : { mode: string }) {
 
     const guessMutation = useMutation({
         mutationFn: ({dayId, guesses, hintsUsed}: {dayId: number, guesses: string[], hintsUsed: number}) => api.post("/plays/guess", { dayId, guesses, hintsUsed}, { headers: { Authorization: `Bearer ${context.token}` }}),
-        onSuccess: () => {
-            console.log("made guess")
-        }
     })
 
     const breedToGuess = results[0].data;

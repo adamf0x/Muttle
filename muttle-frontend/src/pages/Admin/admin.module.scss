@@ -1,16 +1,24 @@
 .adminContainer {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     justify-content: center;
     align-items: center;
     padding-top: 100px;
 }
 
+.adminColumn {
+    display: flex;
+    flex-direction: column;
+    justify-content:start;
+    align-items: center;
+}
+
 .adminForm {
     display: flex;
     flex-direction: column;
-    width: 500px;
+    width: 100%;
     gap: 20px;
+    margin-inline: 20px;
 }
 
 .breedInput {
@@ -21,4 +29,13 @@
 
 .breedInput > div {
     width: 100%;
+}
+
+@media (max-width: 1250px){
+    .adminContainer{
+        flex-direction: column;
+        >*{
+            padding-bottom: 50px;
+        }
+    }
 }

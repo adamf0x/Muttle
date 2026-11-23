@@ -21,11 +21,11 @@ export class UserService {
       ) {}
 
     async findOne(email: string): Promise<User | null> {
-        return this.userRepository.findOne({ where: { email: email }, relations: ['plays'] })
+        return this.userRepository.findOne({ where: { email: email }, relations: {refreshTokens: true} })
     }
 
     async findAll(): Promise<User[]> {
-        return this.userRepository.find({ relations: ['refreshTokens', 'plays'] });
+        return this.userRepository.find({ relations: {refreshTokens: true, plays: true} });
     }
 
     createOne(email: string, role: Role = Role.USER, verified: boolean = false): Promise<User> {
@@ -84,7 +84,7 @@ export class UserService {
                 expiresAt: MoreThan(Date.now()), 
                 revokedAt: IsNull(),
             },
-            relations: ['user']
+            relations: {user: true}
         })
         
         return tokenRecord?.user

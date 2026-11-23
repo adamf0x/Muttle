@@ -14,8 +14,23 @@ export class DayService {
     private breedsRepository: Repository<Breed>,
   ) {}
 
-  findAll(): Promise<Day[]> {
-    return this.daysRepository.find({ relations: { breeds: true } });
+  async findAll(page: number = 1, limit: number = 10) {
+    const skip = (page - 1) * limit;
+    const [data, total] = await this.daysRepository.findAndCount({
+      skip: skip,
+      take: limit,
+      order: {date: "DESC"},
+      relations: { breeds: true } 
+    });
+    return {
+      data, 
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit)
+      }
+    }
   }
 
   findOne(date: Date): Promise<Day | null> {

@@ -31,7 +31,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       serviceId: 'muttle-backend',
     }),
     TypeOrmModule.forRoot({
-      type: 'sqlite',
+      type: 'better-sqlite3',
       database: 'muttle_db.sqlite',
       entities: [Day, User, Breed, RefreshToken, UserDayPlay],
       synchronize: true
