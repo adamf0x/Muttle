@@ -11,7 +11,8 @@ import { Role } from '../auth/role.enum.js';
 export class DayController {
     constructor(private readonly dayService: DayService) {}
 
-    @Public()
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles([Role.ADMIN])
     @Get('/all-days')
     async findAll(@Request() req: any, @Query('page') page: number) {
         return this.dayService.findAll(page);
