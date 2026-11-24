@@ -193,7 +193,7 @@ export default function Game( { mode } : { mode: string }) {
                     open={showHints} 
                     onClose={handleCloseHint}>
                         <Box className={game.hintDialogueBox}>
-                            {unguessedBreeds.filter((breed, idx)=>(!shownHints.includes(breed.breedName))).map((breed, idx) => {
+                            {unguessedBreeds.filter((breed, _)=>(!shownHints.includes(breed.breedName))).map((breed, idx) => {
                                 return <Button key={idx} onClick={() => incrementHint(breed.breedName)} variant="outlined">Show Hint</Button>
                             })}
                         </Box>

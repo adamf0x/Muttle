@@ -1,7 +1,7 @@
 
 import { Box } from "@mui/material";
 import guessContainer from "./guesscontainer.module.scss";
-import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import { useState } from "react";
 
 const GUESS_STATUS = {
     BLANK: 0,
@@ -9,9 +9,9 @@ const GUESS_STATUS = {
     CORRECT: 2
 }
 
-export default function GuessContainer({gameWon, gameLost, setGameLost}: {gameWon: boolean, gameLost: boolean, setGameLost: Dispatch<SetStateAction<boolean>>}) {
+export default function GuessContainer() {
     
-     let [guesses, setGuesses] = useState<number[]>(Array(8).fill(0))
+     let [guesses, _] = useState<number[]>(Array(8).fill(0))
 
     return (
          <Box className={guessContainer.guessesContainer}>

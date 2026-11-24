@@ -39,6 +39,4 @@ export class AppController {
   async getBreeds(@Request() req: any) {
     return this.breedService.getBreeds();
   }
-
-
 }
