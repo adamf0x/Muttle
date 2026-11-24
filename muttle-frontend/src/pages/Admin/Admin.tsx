@@ -72,6 +72,10 @@ export default function Admin() {
         setBreedInputs(newInputs);
     }
 
+    const handlePaginationChange = (_: any, value: number) => {
+        setDaysPage(value);
+    }
+
     const addBreed = () => {
        setBreedInputs([
         ...breedInputs, 
@@ -102,7 +106,7 @@ export default function Admin() {
                 <Form className={admin.adminForm} onSubmit={submitNewBreed}>
                     <Input type="text" placeholder="image url" name="imageURL"/>
                     { 
-                        breedInputs.map((breedName, idx) => 
+                        breedInputs.map((_, idx) => 
                         <Box key={idx} className={admin.breedInput}>
                             <Autocomplete
                                 value={breedInputs[idx].breedName}
@@ -118,7 +122,7 @@ export default function Admin() {
                                 onChange = {(_, value) => handleChange(idx, value)}
                                 className={admin.autocomplete}
                             />
-                            <Button key={idx} onClick={handleRemoveInput}>Remove</Button>
+                            <Button key={idx} onClick={() => handleRemoveInput(idx)}>Remove</Button>
                         </Box>)
                     }
                     <Button onClick={addBreed} sx={{"width": "50%"}}>Add Breed</Button>
@@ -136,13 +140,13 @@ export default function Admin() {
                             days.data.map((day: Day) => {
                                 return (
                                     <>
-                                        <Typography style={{"fontWeight": "bold"}}>{day.date}: </Typography>
+                                        <Typography style={{"fontWeight": "bold"}}>{day.date.toString()}:</Typography>
                                         <Typography>{day.breeds.map(breed => breed.breedName).toString()}</Typography>
                                     </>
                                 )
                             })
                         }
-                        <Pagination count={results[1].data.meta.totalPages} variant="outlined" shape="rounded"></Pagination>
+                        <Pagination count={results[1].data.meta.totalPages} variant="outlined" shape="rounded" onChange={handlePaginationChange}></Pagination>
                     </Container>
                 }
             </Container>

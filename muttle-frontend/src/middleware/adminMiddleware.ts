@@ -2,7 +2,7 @@ import type { User } from "../utils/types";
 import api from "../api";
 import { redirect } from "react-router";
 
-export async function adminMiddleware({ request, context }: { request: any, context: any }) {
+export async function adminMiddleware(request: any) {
   const url = new URL(request.url);
   const queryToken = url.searchParams.get('token');
 
