@@ -1,7 +1,6 @@
 import { Injectable, BadRequestException, UnauthorizedException } from '@nestjs/common';
 import { UserService } from '../user/user.service.js';
 import { JwtService } from '@nestjs/jwt';
-import * as nodemailer from 'nodemailer';
 import * as crypto from 'crypto';
 import { ConfigService } from '@nestjs/config';
 import { User } from '../user/user.entity.js';
@@ -45,7 +44,7 @@ export class AuthService {
     }
 
     async sendVerifyEmail(magicLinkToken: string, userEmail: string): Promise<void> {
-        const resend = new Resend(process.env['RESEND_API_KEY']);
+        const resend = new Resend(this.configService.get('JWT_ACCESS_SECRET'));
         try {
             let email: string = process.env['EMAIL'] ?? "";
             let emailVerifyLink = `https://muttle.adam-fox.com/auth/verify?token=${magicLinkToken}`
