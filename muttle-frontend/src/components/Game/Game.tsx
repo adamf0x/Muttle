@@ -98,6 +98,7 @@ export default function Game( { mode } : { mode: string }) {
     }
 
     useEffect(() => {
+        console.log('/reddit-image' + '' + breedToGuess?.mixBreedImageURL.substring('https://preview.redd.it'.length, breedToGuess?.mixBreedImageURL.length))
         localStorage.readStorage(breedToGuess?.date.toString()).then(async gameStatus => {
             if (gameStatus && mode !== "random") {
                 setGuesses(gameStatus.guesses);
@@ -231,7 +232,7 @@ export default function Game( { mode } : { mode: string }) {
                     }
                 </Box>
                 <Box className={game.imageContainer}>
-                    <CavImg className={game.dogImage} alt="mix breed dog image" fit="cover" src={'https://muttle.adam-fox.com/reddit-image' + ''  + breedToGuess?.mixBreedImageURL.substring('https://preview.redd.it'.length, breedToGuess?.mixBreedImageURL.length)}/>
+                    <CavImg className={game.dogImage} alt="mix breed dog image" fit="cover" src={'/reddit-image' + '' + breedToGuess?.mixBreedImageURL.substring('https://preview.redd.it'.length, breedToGuess?.mixBreedImageURL.length)}/>
                 </Box>
                 <Form className={game.gameForm}>
                     <Autocomplete
