@@ -47,7 +47,7 @@ export class AuthService {
         const resend = new Resend(this.configService.get('RESEND_API_KEY'));
         try {
             let email: string = process.env['EMAIL'] ?? "";
-            let emailVerifyLink = `https://muttle.adam-fox.com/auth/verify?token=${magicLinkToken}`
+            let emailVerifyLink = `https://muttle.adam-fox.com/api/auth/verify?token=${magicLinkToken}`
 
             let mailOptions = {
                 from: email,
