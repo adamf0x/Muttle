@@ -6,6 +6,7 @@ import * as crypto from 'crypto';
 import { ConfigService } from '@nestjs/config';
 import { User } from '../user/user.entity.js';
 import { randomUUID } from 'crypto';
+import { Resend } from 'resend';
 
 @Injectable()
 export class AuthService {
@@ -44,31 +45,22 @@ export class AuthService {
     }
 
     async sendVerifyEmail(magicLinkToken: string, userEmail: string): Promise<void> {
+        const resend = new Resend(process.env['RESEND_API_KEY']);
         try {
-            let email = process.env['EMAIL'];
-            let password = process.env['EMAIL_PASSWORD'];
-            let emailVerifyLink = `http://192.168.4.27:3000/auth/verify?token=${magicLinkToken}`
-            let transporter = nodemailer.createTransport({
-                service: 'gmail',
-                auth: {
-                    user: email,
-                    pass: password
-                }
-            });
+            let email: string = process.env['EMAIL'] ?? "";
+            let emailVerifyLink = `https://muttle.adam-fox.com/auth/verify?token=${magicLinkToken}`
 
             let mailOptions = {
                 from: email,
                 to: userEmail,
                 subject: 'Please verify your muttle account',
-                text: `Please verify your muttle account by clicking the link below.\nIf you did not request a verification link you may ignore this email.\n\n${emailVerifyLink}`
+                html: `<h1>Muttle</h1><p>Please verify your muttle account by clicking the link below.</p> <p>If you did not request a verification link you may ignore this email.</p><h3>${emailVerifyLink}</h3>`
             };
-            transporter.sendMail(mailOptions, (error, info) => {
-                if (error) {
-                    throw error
-                } else {
-                    console.log("Sent email: " + info.response);
-                }
-            })
+            const { data, error } = await resend.emails.send(mailOptions)
+             if (error) {
+                console.error('Resend error:', error);
+                throw new Error(error.message);
+            }
         } catch(e: any) {
             throw e
         }
