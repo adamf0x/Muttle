@@ -36,7 +36,7 @@ export default function SignIn() {
                     <Typography variant="h3">Sign In</Typography>
                         <Form className={signIn.formBody} onSubmit={handleSubmit}>
                             <TextField name="email" label="Email" type="email" required onChange={(event) => {setEmail(event.target.value)}} fullWidth/>
-                            <Turnstile siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY} onSuccess={(token) => {setTurnstileResult(token)}}/>
+                            <Turnstile siteKey="1x00000000000000000000AA" onSuccess={(token) => {setTurnstileResult(token)}}/>
                             <Button type="submit" disabled={(!(email.length > 0) && !turnstileResult)}>Submit</Button>
                         </Form>
                     </Box> : 

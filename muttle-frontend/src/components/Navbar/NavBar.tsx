@@ -19,7 +19,7 @@ export default function NavBar() {
     const handleCloseHelp = () => setOpenHelp(false);
     const handleOpenHelp = () => setOpenHelp(true);
 
-    const { user } = useRouteLoaderData("root");
+    const { user, token} = useRouteLoaderData("root");
 
     return (
         <>
@@ -27,7 +27,7 @@ export default function NavBar() {
                 <Box className={navbar.navContainerOuter}>
                     <Link to={{ pathname: "/" }} className={navbar.navLogo}>Muttle</Link>
                     <Box className={navbar.navLinks}>
-                        { !user ? 
+                        { (!user || !token) ? 
                             <Button sx={{"background": "none", "padding": "unset", "verticalAlign": "unset", "paddingBlock" :"none", ":hover": "pointer"}} onClick={() => {handleOpenSignIn()}}><LoginIcon className={navbar.navLink}/></Button> : 
                             <Link className={navbar.navLink} to="/account"><AccountCircleIcon className={navbar.navLink}/></Link>
                         }
