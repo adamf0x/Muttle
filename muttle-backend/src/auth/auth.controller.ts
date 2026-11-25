@@ -85,7 +85,7 @@ export class AuthController {
             maxAge: 7*24*60*60*1000, // milliseconds
             path: "/"
         });
-        return res.redirect(`http://192.168.4.27:5173?token=${result?.accessToken}`);
+        return res.redirect(`https://muttle.adam-fox.com/?token=${result?.accessToken}`);
     }
 
     @UseGuards(JwtAuthGuard, RolesGuard)
