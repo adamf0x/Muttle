@@ -8,7 +8,10 @@ async function bootstrap() {
     instrument: ObserveInstrument,
   });
   app.enableCors({
-    origin: 'http://192.168.4.27:5173',
+    origin: [
+      'http://192.168.4.27:5173', 
+      'https://muttle.adam-fox.com'
+    ],
     credentials: true
   });
   app.use([helmet(), cookieParser()]);
