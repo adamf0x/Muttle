@@ -231,7 +231,7 @@ export default function Game( { mode } : { mode: string }) {
                     }
                 </Box>
                 <Box className={game.imageContainer}>
-                    <CavImg className={game.dogImage} alt="mix breed dog image" fit="cover" src={'https://muttle.adam-fox.com/reddit-image' + ''  + breedToGuess?.mixBreedImageURL.substring('https://preview.redd.it'.length - 1, breedToGuess?.mixBreedImageURL.length)}/>
+                    <CavImg className={game.dogImage} alt="mix breed dog image" fit="cover" src={'https://muttle.adam-fox.com/reddit-image' + ''  + breedToGuess?.mixBreedImageURL.substring('https://preview.redd.it'.length, breedToGuess?.mixBreedImageURL.length)}/>
                 </Box>
                 <Form className={game.gameForm}>
                     <Autocomplete
