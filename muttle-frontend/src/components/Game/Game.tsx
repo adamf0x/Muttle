@@ -98,7 +98,6 @@ export default function Game( { mode } : { mode: string }) {
     }
 
     useEffect(() => {
-        console.log('/reddit-image' + '' + breedToGuess?.mixBreedImageURL.substring('https://preview.redd.it'.length, breedToGuess?.mixBreedImageURL.length))
         localStorage.readStorage(breedToGuess?.date.toString()).then(async gameStatus => {
             if (gameStatus && mode !== "random") {
                 setGuesses(gameStatus.guesses);
