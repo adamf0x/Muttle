@@ -1,4 +1,4 @@
-import { Autocomplete, Box, Button, TextField, Dialog, Typography, Alert, Snackbar, List, ListItem, Container, styled } from "@mui/material";
+import { Autocomplete, Box, Button, TextField, Dialog, Typography, Alert, Snackbar, List, ListItem } from "@mui/material";
 import game from "./game.module.scss";
 import type { Breed, Day } from "../../utils/types";
 import api from "../../api";
