@@ -82,8 +82,7 @@ export default function Game( { mode } : { mode: string }) {
     const copyResultsToClipboard = () => {
         try {
             if (breedToGuess?.date){
-                const date = new Date(breedToGuess.date);
-                const textToWrite = `Muttle ${date.toDateString()}\nGuessed ${numCorrectGuesses}/${numCorrectBreeds} breeds correctly.\nUsed ${shownHints.length} ${shownHints.length > 1 ? "hints" : "hint"}\nhttps://muttle.com/`;
+                const textToWrite = `Muttle ${new Date().toDateString()}\nGuessed ${numCorrectGuesses}/${numCorrectBreeds} breeds correctly.\nUsed ${shownHints.length} ${shownHints.length > 1 ? "hints" : "hint"}\nhttps://muttle.adam-fox.com/`;
                 navigator.clipboard.writeText(textToWrite);
                 setSnackbarMessage("Copied results to clipboard");
                 setSnackbarOpen(true);
