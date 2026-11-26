@@ -42,7 +42,7 @@ export default function Game( { mode } : { mode: string }) {
         return result.data;
     }
     const results = useQueries({queries: [
-        { queryKey: ["breedToGuess"], queryFn: getBreedToGuess },
+        { queryKey: ["breedToGuess"], queryFn: getBreedToGuess, refetchOnWindowFocus: false},
         { queryKey: ['allBreeds'], queryFn: getAllBreeds }
     ]})
 
