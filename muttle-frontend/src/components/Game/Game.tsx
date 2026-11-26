@@ -1,4 +1,4 @@
-import { Autocomplete, Box, Button, TextField, Dialog, Typography, Alert, Snackbar, List, ListItem } from "@mui/material";
+import { Autocomplete, Box, Button, TextField, Dialog, Typography, Alert, Snackbar, List, ListItem, Container, styled } from "@mui/material";
 import game from "./game.module.scss";
 import type { Breed, Day } from "../../utils/types";
 import api from "../../api";
@@ -235,16 +235,51 @@ export default function Game( { mode } : { mode: string }) {
                 <Form className={game.gameForm}>
                     <Autocomplete
                         value={breedGuess}
-                        groupBy={(option) => option.charAt(0)}
-                        options={breeds ? breeds.map((breed) => breed.breedName).sort() : []}
-                        getOptionDisabled={(option)=>guessedBreeds.some(breedName => breedName === option)}
+                        groupBy={(option) => (option?.label ? option.label.charAt(0).toUpperCase() : "#")}
+                        options={breeds ? breeds.map((breed) => ({label: breed.breedName, imageUrl: breed.breedImageURL})).sort((a, b) => {
+                            const groupA = a.label.charAt(0).toUpperCase();
+                            const groupB = b.label.charAt(0).toUpperCase();
+
+                            if (groupA !== groupB) {
+                                return groupA.localeCompare(groupB);
+                            }
+
+                            return a.label.localeCompare(b.label);
+                        }) : []}
+                        renderOption={(props, option) => {
+                            const { key, ...otherProps } = props;
+                            
+                            return (
+                                <ListItem 
+                                    key={key} 
+                                    {...otherProps} 
+                                    sx={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        gap: 1,
+                                        padding: "8px 16px", // Ensure it looks like a standard option
+                                        "& .breed-image": { display: "none" },
+                                        "&:hover .breed-image, &:focus .breed-image": { display: "block" }
+                                    }}
+                                >
+                                    <Typography variant="body1">{option.label}</Typography>
+                                    {option.imageUrl && <img
+                                        className="breed-image"
+                                        src={option.imageUrl}
+                                        alt=""
+                                        style={{ width: "100px", objectFit: "cover" }}
+                                    />}
+                                </ListItem>
+                            );
+                        }}
+                        getOptionDisabled={(option)=> guessedBreeds.some(breedName => breedName === option.label)}
                         renderInput={(params) => (
                             <TextField
                             {...params}
                             label="Enter Breed"
                             />
                         )}
-                        onChange = {(_: any, newValue: string | null) => { setBreedGuess(newValue) }}
+                        onChange = {(_: any, newValue: any | null) => { setBreedGuess(newValue?.label) }}
                         disabled = {gameLost || gameWon}
                         className={game.autocomplete}
                     />
