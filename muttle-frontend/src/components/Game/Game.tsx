@@ -307,7 +307,6 @@ export default function Game( { mode } : { mode: string }) {
                                 </ListItem>
                             );
                         }}
-                        getOptionLabel={(option) => option.label}
                         getOptionDisabled={(option)=> guessedBreeds.some(breedName => breedName === option.label)}
                         renderInput={(params) => (
                             <TextField
