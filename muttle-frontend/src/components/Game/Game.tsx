@@ -270,7 +270,7 @@ export default function Game( { mode } : { mode: string }) {
                 </Box>
                 <Form className={game.gameForm}>
                     <Autocomplete
-                        value={breeds?.find(b => b.breedName === breedGuess) || null}
+                        value={breeds?.find(b => b.breedName === breedGuess)?.breedName || null}
                         groupBy={(option) => (option?.label ? option.label.charAt(0).toUpperCase() : "#")}
                         options={breeds ? breeds.map((breed) => ({label: breed.breedName, imageUrl: breed.breedImageURL})).sort((a, b) => {
                             const groupA = a.label.charAt(0).toUpperCase();
