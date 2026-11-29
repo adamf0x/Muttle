@@ -25,8 +25,8 @@ export class UserDayPlay {
   @Column({type: 'simple-json'})
   guesses: string[];
 
-  @Column({default: 0})
-  hintsUsed: number;
+  @Column({ type: 'simple-json' })
+  hintsShown: string[];
 
   @Column({ nullable: true })
   won: boolean;

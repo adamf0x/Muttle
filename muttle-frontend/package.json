@@ -25,6 +25,7 @@
     "react": "^19.2.8",
     "react-confetti-boom": "^2.0.1",
     "react-dom": "^19.2.8",
+    "react-hook-form": "^7.92.0",
     "react-router": "^8.4.0"
   },
   "devDependencies": {

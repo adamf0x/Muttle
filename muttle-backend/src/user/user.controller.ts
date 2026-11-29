@@ -17,13 +17,6 @@ export class UserController {
     async getProfile(@Request() req: any) {
         return this.userService.getProfileInfo(req.user.userId);
     }
-
-    @UseGuards(JwtAuthGuard, RolesGuard)
-    @Roles([Role.ADMIN, Role.USER])
-    @Post('/update-scores') 
-    async updateScores(@Request() req: any, @Body() gameData: GameDataDto) {
-        return this.userService.updateScores(gameData, req.user.userId);
-    }
     
 
     @UseGuards(JwtAuthGuard, RolesGuard)

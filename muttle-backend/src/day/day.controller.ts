@@ -19,8 +19,8 @@ export class DayController {
     }
 
     @Public()
-    @Get('/find-one/:date') 
-    async findOne(@Request() req: any): Promise<Day | null> {
+    @Get('/find-one') 
+    async findOne(@Request() req: any, @Query('date') date: Date): Promise<Day | null> {
         return this.dayService.findOne(req.params.date)
     }
 
@@ -46,6 +46,7 @@ export class DayController {
         return this.dayService.createOne(body.imageUrl, body.breedNames);
     }
 
+    @UseGuards(RolesGuard, JwtAuthGuard)
     @Roles([Role.ADMIN])
     @Delete('/delete')
     delete(@Body() id: number) {

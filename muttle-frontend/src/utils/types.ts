@@ -25,11 +25,7 @@ export type Play = {
   userId: number;
   dayId: number;
   guesses: string[];
-  hintsUsed: number;
+  hintsShown: string[];
   won: boolean;
   playedAt: number;
-}
-
-export type Profile = {
-  
 }

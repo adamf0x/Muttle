@@ -5,7 +5,7 @@ import * as crypto from 'crypto';
 import { ConfigService } from '@nestjs/config';
 import { User } from '../user/user.entity.js';
 import { randomUUID } from 'crypto';
-import { Resend } from 'resend';
+import { CreateEmailOptions, Resend } from 'resend';
 
 @Injectable()
 export class AuthService {
@@ -46,14 +46,14 @@ export class AuthService {
     async sendVerifyEmail(magicLinkToken: string, userEmail: string): Promise<void> {
         const resend = new Resend(this.configService.get('RESEND_API_KEY'));
         try {
-            let email: string = process.env['EMAIL'] ?? "";
-            let emailVerifyLink = `https://muttle.adam-fox.com/api/auth/verify?token=${magicLinkToken}`
+            let email: string = this.configService.get('EMAIL') ?? "";
+            let emailVerifyLink = this.configService.get('VERSION') === 'dev' ? `http://127.0.0.1:3030/auth/verify?token=${magicLinkToken}` : `https://muttle.adam-fox.com/api/auth/verify?token=${magicLinkToken}`
 
-            let mailOptions = {
+            let mailOptions: CreateEmailOptions = {
                 from: email,
                 to: userEmail,
                 subject: 'Please verify your muttle account',
-                html: `<h1>Muttle</h1><p>Please verify your muttle account by clicking the link below.</p> <p>If you did not request a verification link you may ignore this email.</p><h3>${emailVerifyLink}</h3>`
+                html: `<h1>Muttle</h1><p>Please verify your muttle account by clicking the link below.</p> <p>If you did not request a verification link you may ignore this email.</p><p><a href=${emailVerifyLink}>Click to Verify</a></p>`
             };
             const { data, error } = await resend.emails.send(mailOptions)
              if (error) {

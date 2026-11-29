@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { UserDayPlay } from "./userDayPlay.entity.js";
 import { Repository } from "typeorm";
 import { InjectRepository } from "@nestjs/typeorm";
@@ -13,6 +13,18 @@ export class UserDayPlayService {
 
     async findAll() {
         return await this.userDayPlayRepository.find();
+    }
+
+    async findOne(userId: number, dayId: number) {
+        const userPlay = await this.userDayPlayRepository.findOne({
+            where: { userId, dayId },
+        });
+
+        if (userPlay) {
+            return userPlay;
+        } else {
+            throw new NotFoundException("Could not find a play for this user for specified day");
+        }
     }
 
     async makeGuess(userId: number, gameData: GameDataDto) {
@@ -30,16 +42,17 @@ export class UserDayPlayService {
             }
 
             existingPlay.playedAt = Date.now();
-            if (gameData.hintsUsed > existingPlay.hintsUsed) {
-                existingPlay.hintsUsed = gameData.hintsUsed
+            if (gameData.hintsShown != existingPlay.hintsShown) {
+                existingPlay.hintsShown = gameData.hintsShown;
             }
-            await this.userDayPlayRepository.save(existingPlay);
+            const result = await this.userDayPlayRepository.save(existingPlay);
+            return result
         } else {
             this.userDayPlayRepository.save({
                 userId, 
                 dayId: gameData.dayId,
                 guesses: gameData.guesses, 
-                hintsUsed: gameData.hintsUsed,
+                hintsShown: gameData.hintsShown,
                 playedAt: Date.now()
             })
         }

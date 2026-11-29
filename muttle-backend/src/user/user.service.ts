@@ -40,7 +40,7 @@ export class UserService {
         const profileInfo = await this.userDayPlayRepository.createQueryBuilder('play')
             .select('COUNT(*)', 'played')
             .addSelect('SUM(CASE WHEN play.won = 1 THEN 1 ELSE 0 END)', 'won')
-            .addSelect('SUM(hintsUsed)', 'hintsUsed')
+            .addSelect('SUM(hintsShown)', 'hintsShown')
             .where('play.userId = :userId', { userId })
             .andWhere('play.won IS NOT NULL')
             .getRawOne();
@@ -133,11 +133,5 @@ export class UserService {
             .where('expiresAt < :cutoff', { cutoff })
             .orWhere('revokedAt IS NOT NULL AND revokedAt < :revokedCutoff', { revokedCutoff })
             .execute();
-    }
-    
-    async updateScores(gameData: GameDataDto, userId: number) {
-
-        return { success: true };
-
     }
 } 
