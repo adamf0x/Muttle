@@ -33,10 +33,4 @@ export class AppController {
   async getBreed(@Request() req: any) {
     return this.breedService.getBreed(req.params.breedName);
   }
-
-  @Public()
-  @Get('breeds/all-breeds')
-  async getBreeds(@Request() req: any) {
-    return this.breedService.getBreeds();
-  }
 }

@@ -8,13 +8,13 @@ import { Public } from './decorators/public.decorator.js';
 import { UserService } from '../user/user.service.js';
 import { JwtRefreshGuard } from './guards/jwt-refresh-guard.js';
 import type { Response } from 'express';
+import { ConfigService } from '@nestjs/config';
 
 @Controller('auth')
 export class AuthController {
-    constructor(private readonly authService: AuthService, private readonly userService: UserService) {}
+    constructor(private readonly authService: AuthService, private readonly userService: UserService, private readonly configService: ConfigService) {}
 
-    @UseGuards(JwtRefreshGuard, RolesGuard)
-    @Roles([Role.ADMIN, Role.USER])
+    @Public()
     @Post('/logout')
     async logout(@Request() req: any, @Res({ passthrough: true }) res: Response) {
         const token = req.cookies['refresh_token'];
@@ -53,22 +53,26 @@ export class AuthController {
     @Roles([Role.ADMIN, Role.USER])
     @Get('/refresh-session')
     async refreshSession(@Request() req: any, @Res({passthrough: true}) res: Response) {
-        const oldToken = req.cookies['refresh_token'];
-        const revoked = await this.userService.revokeToken(oldToken);
-        if (revoked.success) {
-            const result = await this.authService.refreshSession(req.user);
-            if (!result.refreshToken || !result.accessToken){
-                throw new UnauthorizedException("Invalid session");
-            }
-            res.cookie('refresh_token', result?.refreshToken, {
-                httpOnly: true,
-                secure: process.env.NODE_ENV === 'production',
-                sameSite: 'lax',
-                maxAge: 7*24*60*60*1000, // milliseconds
-                path: "/"
-            });
-            return result.accessToken
+        const rawToken = req.cookies['refresh_token'];
+        if (!rawToken) {
+            throw new UnauthorizedException("No refresh token provided");
         }
+        const revoked = await this.userService.revokeToken(rawToken);
+        if (!revoked.success) {
+             throw new UnauthorizedException("Invalid or expired refresh token");
+        }
+        const result = await this.authService.refreshSession(req.user);
+        if (!result.refreshToken || !result.accessToken){
+            throw new UnauthorizedException("Invalid session");
+        }
+        res.cookie('refresh_token', result?.refreshToken, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            maxAge: 7*24*60*60*1000, // milliseconds
+            path: "/"
+        });
+        return result.accessToken
     }  
 
     @Public()
@@ -85,7 +89,7 @@ export class AuthController {
             maxAge: 7*24*60*60*1000, // milliseconds
             path: "/"
         });
-        return res.redirect(`https://muttle.adam-fox.com/?token=${result?.accessToken}`);
+        return this.configService.get('VERSION') === 'dev' ? res.redirect(`http://localhost:5173?token=${result?.accessToken}`) : res.redirect(`https://muttle.adam-fox.com/?token=${result?.accessToken}`);
     }
 
     @UseGuards(JwtAuthGuard, RolesGuard)

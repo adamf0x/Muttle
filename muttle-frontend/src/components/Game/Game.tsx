@@ -20,6 +20,7 @@ const GUESS_STATUS = {
 const CavImg = 'cav-img' as any;
 
 export default function Game( { mode } : { mode: string }) {
+    const { user, token } = useRouteLoaderData("root");
     const [breedGuess, setBreedGuess] = useState<string | null>("");
     const [numCorrectGuesses, setNumCorrectGuesses] = useState<number>(0);
     const [gameWon, setGameWon] = useState<boolean>(false);
@@ -30,8 +31,9 @@ export default function Game( { mode } : { mode: string }) {
     const [showHints, setShowHints] = useState<boolean>(false);
     const [snackbarOpen, setSnackbarOpen] = useState<boolean>(false);
     const [snackbarMessage, setSnackbarMessage] = useState<string>("");
-    const [unguessedBreeds, setUnguessedBreeds] = useState<Breed[]>([]);
+    const [unguessedBreeds, setUnguessedBreeds] = useState<string[]>([]);
     const [shownHints, setShownHints] = useState<string[]>([]);
+    const [selectedItem, setSelectedItem] = useState<string>();
 
     const getBreedToGuess = async (): Promise<Day> => {
         const result = mode === "daily" ? await api.get('/days/most-recent') : await api.get('/days/random');
@@ -41,17 +43,23 @@ export default function Game( { mode } : { mode: string }) {
         const result = await api.get(`/breeds/all-breeds`);
         return result.data;
     }
+
     const results = useQueries({queries: [
         { queryKey: ["breedToGuess"], queryFn: getBreedToGuess, refetchOnWindowFocus: false},
-        { queryKey: ['allBreeds'], queryFn: getAllBreeds }
+        { queryKey: ['allBreeds'], queryFn: getAllBreeds },  
     ]})
 
     const guessMutation = useMutation({
-        mutationFn: ({dayId, guesses, hintsUsed}: {dayId: number, guesses: string[], hintsUsed: number}) => api.post("/plays/guess", { dayId, guesses, hintsUsed}, { headers: { Authorization: `Bearer ${context.token}` }}),
+        mutationFn: ({dayId, guesses, hintsShown}: { dayId: number, guesses: string[], hintsShown: string[] }) => api.post("/plays/guess", { dayId, guesses, hintsShown }, { headers: { Authorization: `Bearer ${token}` }}),
+    })
+
+    const existingPlayMutation = useMutation({ 
+        mutationFn: ({ userId, dayId }: { userId: number, dayId: number }): Promise<any> => api.get(`/plays/find-one?userId=${userId}&dayId=${dayId}`, { headers: { Authorization: `Bearer ${token}`}})
     })
 
     const breedToGuess = results[0].data;
     const breeds = results[1].data;
+    const breedNames = breedToGuess?.breeds.map(breed => breed.breedName);
     const numCorrectBreeds = breedToGuess?.breeds.length;
     const isLoading = results.some(query => query.isPending);
     const isErrored = results.find((query)=> query.isError)
@@ -60,9 +68,7 @@ export default function Game( { mode } : { mode: string }) {
     const handleCloseHint = () => setShowHints(false);
     const handleSnackbarClose = () => setSnackbarOpen(false);
     const localStorage = new LocalStorage();
-    const { user } = useRouteLoaderData("root");
 
-    const { ...context } = useRouteLoaderData("root");
 
     const incrementHint = async (hintName: string) => {
         if (breedToGuess && shownHints.length < breedToGuess.breeds.length) {
@@ -96,27 +102,64 @@ export default function Game( { mode } : { mode: string }) {
         }
     }
 
-    useEffect(() => {
-        localStorage.readStorage(breedToGuess?.date.toString()).then(async gameStatus => {
-            if (gameStatus && mode !== "random") {
-                setGuesses(gameStatus.guesses);
-                setGameWon(gameStatus.gameWon);
-                setGameLost(gameStatus.gameLost);
-                setNumCorrectGuesses(gameStatus.numCorrectGuesses);
-                setShownHints(gameStatus.shownHints);
-                setUnguessedBreeds(gameStatus.unguessedBreeds);
-                if (gameStatus.gameWon || gameStatus.gameLost) {
-                    handleOpen()
-                }
-            } else if (!gameStatus) {
-                if (breedToGuess?.date) {
-                    if (mode !== "random") {
-                        await localStorage.writeStorage(breedToGuess.date.toString(), { guesses: guesses, gameWon, gameLost, numCorrectGuesses: 0, shownHints: [], unguessedBreeds: breedToGuess.breeds});
-                    }
-                    setUnguessedBreeds(breedToGuess.breeds);
-                }
+    const buildGuessArray = (breedGuesses: Array<string>) => {
+        setGuessedBreeds(breedGuesses)
+        let newGuessArray = guesses;
+        let correctGuesses = 0;
+        breedGuesses.forEach((breed, index) => {
+            if (breedNames && breedNames.includes(breed)) {
+                correctGuesses += 1;
+                newGuessArray[index] = 2;
+            } else {
+                newGuessArray[index] = 1;
             }
         })
+        setGuesses(newGuessArray);
+        setNumCorrectGuesses(correctGuesses);
+        const breedsLeft = breedNames?.filter(breed => !(breedGuesses.includes(breed))) ?? [];
+        setUnguessedBreeds(breedsLeft);
+    }
+
+    useEffect(() => {
+        if (breedToGuess && breedNames) {
+            if (user && mode === "daily") {
+                existingPlayMutation.mutateAsync({ userId: user.userId, dayId: breedToGuess.id}).then(result => {
+                    if (result.data) {
+                        const existingPlay = result.data
+                        buildGuessArray(existingPlay.guesses);
+                        if (existingPlay.won === true) {
+                            setGameWon(true);
+                        } else if (existingPlay.won === false) {
+                            setGameLost(true);
+                        }
+                        setShownHints(existingPlay.hintsShown);
+                    } else {
+                        setUnguessedBreeds(breedNames)
+                    }
+                }) 
+            } else {
+                localStorage.readStorage(breedToGuess.date.toString()).then(async gameStatus => {
+                    if (gameStatus && mode === "daily") {
+                        setGuesses(gameStatus.guesses);
+                        setGuessedBreeds(gameStatus.guessedBreeds)
+                        setGameWon(gameStatus.gameWon);
+                        setGameLost(gameStatus.gameLost);
+                        setNumCorrectGuesses(gameStatus.numCorrectGuesses);
+                        setShownHints(gameStatus.shownHints);
+                        const breedsLeft = breedNames?.filter(breed => !(gameStatus.guessedBreeds.includes(breed))) ?? [];
+                        setUnguessedBreeds(breedsLeft);
+                        if (gameStatus.gameWon || gameStatus.gameLost) {
+                            handleOpen()
+                        }
+                    } else if (!gameStatus) {
+                        if (mode === "daily") {
+                            await localStorage.writeStorage(breedToGuess.date.toString(), { guesses: guesses, gameWon, gameLost, numCorrectGuesses: 0, shownHints: [], guessedBreeds: guessedBreeds});
+                        }
+                        setUnguessedBreeds(breedNames);
+                    }
+                })
+            }
+        }
     }, [breedToGuess])
 
     const handleGuess = async (guess: string) => {
@@ -134,7 +177,7 @@ export default function Game( { mode } : { mode: string }) {
 
         setGuesses(next);
         setNumCorrectGuesses(newNumCorrect);
-        let newUnguessedBreeds = unguessedBreeds?.filter(breed => breed.breedName !== guess);
+        let newUnguessedBreeds = unguessedBreeds?.filter(breed => breed !== guess);
 
         let gameWon = false;
         let gameLost = false;
@@ -143,13 +186,6 @@ export default function Game( { mode } : { mode: string }) {
             gameWon = true
             setGameWon(gameWon);
             handleOpen();
-            if (context.user && context.token) {
-                try {
-                    api.post("/users/update-scores", {dayId: breedToGuess?.id, guesses: guesses, finishedAt: new Date()}, { headers: { Authorization: `Bearer ${context.token}` }})
-                } catch(e: any) {
-                    console.log("error")
-                }
-            }
         } else if (!next.some(guess => guess === GUESS_STATUS.BLANK)) {
             gameLost = true
             setGameLost(gameLost);
@@ -157,13 +193,13 @@ export default function Game( { mode } : { mode: string }) {
         } 
         if (breedToGuess?.date) {
             if (mode !== "random") {
-                await localStorage.writeStorage(breedToGuess.date.toString(), { guesses: next, gameWon, gameLost, numCorrectGuesses: newNumCorrect, shownHints: shownHints, unguessedBreeds: newUnguessedBreeds });
+                await localStorage.writeStorage(breedToGuess.date.toString(), { guesses: next, gameWon, gameLost, numCorrectGuesses: newNumCorrect, shownHints: shownHints, guessedBreeds: newGuessedBreeds });
             }
             setUnguessedBreeds(newUnguessedBreeds);
         }
         if (user) {
             if (breedToGuess){ 
-                guessMutation.mutateAsync({dayId: breedToGuess?.id, guesses: newGuessedBreeds, hintsUsed: shownHints.length})
+                guessMutation.mutateAsync({ dayId: breedToGuess?.id, guesses: newGuessedBreeds, hintsShown: shownHints })
             }
         }
     };
@@ -178,7 +214,7 @@ export default function Game( { mode } : { mode: string }) {
                 {gameWon && <Confetti/>}
                 <Snackbar
                     open={snackbarOpen}
-                    autoHideDuration={3000} // 3 seconds
+                    autoHideDuration={3000}
                     onClose={handleSnackbarClose}
                     anchorOrigin={{ vertical: "top", horizontal: "center" }}
                 >
@@ -192,12 +228,12 @@ export default function Game( { mode } : { mode: string }) {
                     open={showHints} 
                     onClose={handleCloseHint}>
                         <Box className={game.hintDialogueBox}>
-                            {unguessedBreeds.filter((breed, _)=>(!shownHints.includes(breed.breedName))).map((breed, idx) => {
-                                return <Button key={idx} onClick={() => incrementHint(breed.breedName)} variant="outlined">Show Hint</Button>
+                            {unguessedBreeds.filter((breed, _)=>(!shownHints.includes(breed))).map((breed, idx) => {
+                                return <Button key={idx} onClick={() => incrementHint(breed)} variant="outlined">Show Hint</Button>
                             })}
                         </Box>
                         <List>
-                            {shownHints?.map((breedName, idx) => {return <ListItem key={idx}><Typography>Breed {idx + 1} origin: {unguessedBreeds.find(breed => breed.breedName === breedName)?.breedOrigin ?? "Already Correct!"}</Typography></ListItem>})}
+                            {shownHints?.map((breedName, idx) => {return <ListItem key={idx}><Typography>Breed {idx + 1} origin: { breedToGuess?.breeds.find( breed => breed.breedName === unguessedBreeds.find(breed => breed === breedName))?.breedOrigin ?? "Already Correct!"}</Typography></ListItem>})}
                         </List>
                     </Dialog>
                 </Box>
@@ -234,7 +270,7 @@ export default function Game( { mode } : { mode: string }) {
                 </Box>
                 <Form className={game.gameForm}>
                     <Autocomplete
-                        value={breedGuess}
+                        value={breeds?.find(b => b.breedName === breedGuess) || null}
                         groupBy={(option) => (option?.label ? option.label.charAt(0).toUpperCase() : "#")}
                         options={breeds ? breeds.map((breed) => ({label: breed.breedName, imageUrl: breed.breedImageURL})).sort((a, b) => {
                             const groupA = a.label.charAt(0).toUpperCase();
@@ -246,8 +282,9 @@ export default function Game( { mode } : { mode: string }) {
 
                             return a.label.localeCompare(b.label);
                         }) : []}
+                        onHighlightChange={(_, option) => {setSelectedItem(option ? option.label : null)}}
                         renderOption={(props, option) => {
-                            const { key, ...otherProps } = props;
+                            const { key, ...otherProps } = props; 
                             
                             return (
                                 <ListItem 
@@ -257,13 +294,11 @@ export default function Game( { mode } : { mode: string }) {
                                         display: "flex",
                                         alignItems: "center",
                                         gap: 1,
-                                        padding: "8px 16px", // Ensure it looks like a standard option
-                                        "& .breed-image": { display: "none" },
-                                        "&:hover .breed-image, &:focus .breed-image": { display: "block" }
+                                        padding: "8px 16px",
                                     }}
                                 >
                                     <Typography variant="body1">{option.label}</Typography>
-                                    {option.imageUrl && <img
+                                    {(option.imageUrl && option.label === selectedItem) && <img
                                         className="breed-image"
                                         src={option.imageUrl}
                                         alt=""
@@ -272,6 +307,7 @@ export default function Game( { mode } : { mode: string }) {
                                 </ListItem>
                             );
                         }}
+                        getOptionLabel={(option) => option.label}
                         getOptionDisabled={(option)=> guessedBreeds.some(breedName => breedName === option.label)}
                         renderInput={(params) => (
                             <TextField

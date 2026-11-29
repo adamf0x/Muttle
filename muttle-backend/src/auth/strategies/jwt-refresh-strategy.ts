@@ -28,7 +28,6 @@ export class JwtRefreshtrategy extends PassportStrategy(Strategy, 'jwt-refresh')
     }
 
     async validate(req: Request, payload: any) {
-        const refreshToken: string = req.cookies['refresh_token']
-        return await this.authService.validateRefreshToken(payload.sub, refreshToken)
+        return await this.authService.validateRefreshToken(payload.sub, cookieExtractor(req) ?? "")
     }
 }
