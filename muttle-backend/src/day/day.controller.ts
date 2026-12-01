@@ -46,7 +46,14 @@ export class DayController {
         return this.dayService.createOne(body.imageUrl, body.breedNames);
     }
 
-    @UseGuards(RolesGuard, JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles([Role.ADMIN])
+    @Post('/update')
+    update(@Body() body: { date: Date, imageUrl: string | null, breedNames: string[] | null }) {
+        return this.dayService.updateOne(body.date, body.imageUrl, body.breedNames);
+    }
+
+    @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles([Role.ADMIN])
     @Delete('/delete')
     delete(@Body() id: number) {
