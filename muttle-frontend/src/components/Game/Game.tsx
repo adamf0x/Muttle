@@ -54,8 +54,8 @@ export default function Game( { mode } : { mode: string }) {
     })
 
     const existingPlayMutation = useMutation({ 
-        mutationFn: ({ userId, dayId }: { userId: number, dayId: number }): Promise<any> => api.get(`/plays/find-one?userId=${userId}&dayId=${dayId}`, { headers: { Authorization: `Bearer ${token}`}})
-    })
+        mutationFn: ({ userId, dayId }: { userId: number, dayId: number }): Promise<any> => api.get(`/plays/find-one?userId=${userId}&dayId=${dayId}`, { headers: { Authorization: `Bearer ${token}`}}),
+    })  
 
     const breedToGuess = results[0].data;
     const breeds = results[1].data;
@@ -65,6 +65,7 @@ export default function Game( { mode } : { mode: string }) {
     const isErrored = results.find((query)=> query.isError)
     const handleOpen = () => setOpen(true);
     const handleClose = () => setOpen(false);
+    const openHints = () => setShowHints(true);
     const handleCloseHint = () => setShowHints(false);
     const handleSnackbarClose = () => setSnackbarOpen(false);
     const localStorage = new LocalStorage();
@@ -83,10 +84,6 @@ export default function Game( { mode } : { mode: string }) {
                 } 
             }
         }
-    }
-
-    const openHints = () => {
-        setShowHints(true);
     }
 
     const copyResultsToClipboard = () => {
@@ -127,6 +124,7 @@ export default function Game( { mode } : { mode: string }) {
     useEffect(() => {
         if (breedToGuess && breedNames) {
             if (user && mode === "daily") {
+                setUnguessedBreeds(breedNames);
                 existingPlayMutation.mutateAsync({ userId: user.userId, dayId: breedToGuess.id}).then(result => {
                     if (result.data) {
                         const existingPlay = result.data
@@ -140,10 +138,8 @@ export default function Game( { mode } : { mode: string }) {
                             handleOpen()
                         }
                         setShownHints(existingPlay.hintsShown);
-                    } else {
-                        setUnguessedBreeds(breedNames)
                     }
-                }) 
+                })
             } else if (mode === "daily") {
                 localStorage.readStorage(breedToGuess.date.toString()).then(async gameStatus => {
                     if (gameStatus && mode === "daily") {
