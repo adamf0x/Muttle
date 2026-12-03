@@ -12,13 +12,12 @@ export class UserDayPlayController {
     constructor(
         private readonly userDayPlayService: UserDayPlayService
     ){}
-    
 
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles([Role.ADMIN, Role.USER])
     @Post('/guess')
     async makeGuess(@Req() req: any, @Body() gameData: GameDataDto){
-        return this.userDayPlayService.makeGuess(req.user.userId, gameData)
+        return this.userDayPlayService.makeGuess(req.user.userId, gameData);
     }
 
     @UseGuards(JwtAuthGuard, RolesGuard)
@@ -35,7 +34,6 @@ export class UserDayPlayController {
             }
         }
     }
-
 
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles([Role.ADMIN])

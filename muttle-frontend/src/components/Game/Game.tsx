@@ -75,7 +75,11 @@ export default function Game( { mode } : { mode: string }) {
             if (!shownHints.includes(hintName)) {
                 setShownHints([...shownHints, hintName]);
                 if (mode !== "random") {
-                    await localStorage.updateOrWriteStorage(breedToGuess.date.toString(), "shownHints", [...shownHints, hintName]);
+                    if (user && token) {
+                        await api.post("/plays/guess", { dayId: breedToGuess.id, guesses: guessedBreeds, hintsShown: [...shownHints, hintName] }, { headers: { Authorization: `Bearer ${token}` }});
+                    } else {
+                        await localStorage.updateOrWriteStorage(breedToGuess.date.toString(), "shownHints", [...shownHints, hintName]);
+                    }
                 } 
             }
         }
@@ -132,12 +136,15 @@ export default function Game( { mode } : { mode: string }) {
                         } else if (existingPlay.won === false) {
                             setGameLost(true);
                         }
+                        if (existingPlay.won === true || existingPlay.won === false) {
+                            handleOpen()
+                        }
                         setShownHints(existingPlay.hintsShown);
                     } else {
                         setUnguessedBreeds(breedNames)
                     }
                 }) 
-            } else {
+            } else if (mode === "daily") {
                 localStorage.readStorage(breedToGuess.date.toString()).then(async gameStatus => {
                     if (gameStatus && mode === "daily") {
                         setGuesses(gameStatus.guesses);
@@ -336,6 +343,13 @@ export default function Game( { mode } : { mode: string }) {
                         Hints
                     </Button>
                 </Box>
+                { (gameWon || gameLost) &&
+                    <Box className={game.hintsButtonContainer}>
+                        <Button className={game.showResultsButton} sx={{color: "white", ":hover": "none"}} onClick={() => handleOpen()}>
+                            See Results
+                        </Button>
+                    </Box>                    
+                }
             </Box>
         )
     }
