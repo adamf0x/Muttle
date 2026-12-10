@@ -40,7 +40,7 @@ export class DayService {
       relations: { breeds: true } 
     })
     if (!day) {
-      throw new NotFoundException("Day not found.");
+      throw new Error("Day not found.");
     }
 
     const result = {
@@ -50,11 +50,16 @@ export class DayService {
     return result;
   }
 
+  async checkDayExists(date: Date): Promise<boolean> {
+    const day = await this.daysRepository.findOne({ where: { date } });
+    return !!day;
+  }
+
   async findMostRecent(): Promise<Day | null> {
 
     const day = await this.daysRepository.createQueryBuilder("day").leftJoinAndSelect("day.breeds", "breed").orderBy("day.date", "DESC").getOne();
     if (!day) {
-      throw new NotFoundException("No days found.");
+      throw new Error("No days found.");
     }
     return {
       ...day,

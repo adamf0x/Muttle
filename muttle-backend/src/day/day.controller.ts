@@ -24,7 +24,7 @@ export class DayController {
     @Public()
     @Get('/find-one') 
     async findOne(@Request() req: any, @Query('date') date: Date): Promise<Day | null> {
-        return this.dayService.findOne(req.params.date)
+        return this.dayService.findOne(date);
     }
 
     @Public()
@@ -48,7 +48,10 @@ export class DayController {
             filename: (request, file, cb) => {
                 cb(null, Date.now().toString() + '.jpg');
             }
-        })
+        }),
+        limits: {
+            fileSize: 10 * 1024 * 1024
+        }
     }))
     async create(@Body() body: { breedNames: string[] }, @UploadedFile() image: Express.Multer.File) {
         if(body.breedNames.length === 0) {
@@ -57,7 +60,7 @@ export class DayController {
         if (!image) {
             throw new Error("image cannot be empty")
         }
-        const existing = await this.dayService.findOne(new Date());
+        const existing = await this.dayService.checkDayExists(new Date());
         if (existing) {
             await unlink(image.path);
             throw new Error("day already exists for today")
@@ -74,7 +77,10 @@ export class DayController {
             filename: (request, file, cb) => {
                 cb(null, Date.now().toString() + '.jpg');
             }
-        })
+        }),
+        limits: {
+            fileSize: 10 * 1024 * 1024
+        }
     }))
     async update(@Body() body: { date: Date, breedNames: string[] | null }, @UploadedFile() image: Express.Multer.File) {
         return this.dayService.updateOne(body.date, image, body.breedNames);
