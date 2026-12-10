@@ -8,7 +8,6 @@ import Error from "../Error";
 import { useEffect, useState } from "react";
 import { Form, useRouteLoaderData } from "react-router";
 import { LocalStorage } from "../../LocalStorageManager";
-import'cavimg';
 import Confetti from 'react-confetti-boom';
 
 const GUESS_STATUS = {
@@ -16,8 +15,6 @@ const GUESS_STATUS = {
     INCORRECT: 1,
     CORRECT: 2
 }
-
-const CavImg = 'cav-img' as any;
 
 export default function Game( { mode } : { mode: string }) {
     const { user, token } = useRouteLoaderData("root");
@@ -269,7 +266,7 @@ export default function Game( { mode } : { mode: string }) {
                     }
                 </Box>
                 <Box className={game.imageContainer}>
-                    <CavImg className={game.dogImage} alt="mix breed dog image" fit="cover" src={'/reddit-image' + '' + breedToGuess?.mixBreedImageURL.substring('https://preview.redd.it'.length, breedToGuess?.mixBreedImageURL.length)}/>
+                    <img className={game.dogImage} alt="mix breed dog image" src={import.meta.env.VITE_API_URL + '/' + breedToGuess?.mixBreedImagePath}/>
                 </Box>
                 <Form className={game.gameForm}>
                     <Autocomplete

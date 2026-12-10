@@ -89,7 +89,7 @@ export class AuthController {
             maxAge: 7*24*60*60*1000, // milliseconds
             path: "/"
         });
-        return this.configService.get('VERSION') === 'dev' ? res.redirect(`http://localhost:5173?token=${result?.accessToken}`) : res.redirect(`https://muttle.adam-fox.com/?token=${result?.accessToken}`);
+        return this.configService.get('VERSION') === 'dev' ? res.redirect(`http://127.0.0.1:5173?token=${result?.accessToken}`) : res.redirect(`https://muttle.adam-fox.com/?token=${result?.accessToken}`);
     }
 
     @UseGuards(JwtAuthGuard, RolesGuard)

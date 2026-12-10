@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { Day } from './day.entity.js';
 import { format } from 'date-fns'
 import { Breed } from '../breed/breed.entity.js';
+import { unlink } from 'fs/promises';
 
 @Injectable()
 export class DayService {
@@ -33,23 +34,41 @@ export class DayService {
     }
   }
 
-  findOne(date: Date): Promise<Day | null> {
-    return this.daysRepository.findOne({ 
+  async findOne(date: Date): Promise<Day | null> {
+    const day = await this.daysRepository.findOne({ 
       where: {date}, 
       relations: { breeds: true } 
     })
+    if (!day) {
+      throw new NotFoundException("Day not found.");
+    }
+
+    const result = {
+      ...day,
+      mixBreedImagePath: day.mixBreedImagePath.replace(/\\/g, '/')
+    }
+    return result;
   }
 
-  findMostRecent(): Promise<Day | null> {
-    return this.daysRepository.createQueryBuilder("day").leftJoinAndSelect("day.breeds", "breed").orderBy("day.date", "DESC").getOne();
+  async findMostRecent(): Promise<Day | null> {
+
+    const day = await this.daysRepository.createQueryBuilder("day").leftJoinAndSelect("day.breeds", "breed").orderBy("day.date", "DESC").getOne();
+    if (!day) {
+      throw new NotFoundException("No days found.");
+    }
+    return {
+      ...day,
+      mixBreedImagePath: day.mixBreedImagePath.replace(/\\/g, '/'),
+    }
   }
 
   findRandom(): Promise<Day | null> {
     return this.daysRepository.createQueryBuilder("day").leftJoinAndSelect("day.breeds", "breed").orderBy("RANDOM()").getOne();
   }
 
-  async createOne(imageUrl: string, breedNames: string[]) {
-    const day = await this.daysRepository.save({ date: format(new Date(), "yyyy-MM-dd"), mixBreedImageURL: imageUrl})
+  async createOne(image: any, breedNames: string[]) {
+    const safePath = `uploads/${image.filename}`;
+    const day = await this.daysRepository.save({ date: format(new Date(), "yyyy-MM-dd"), mixBreedImagePath: safePath })
     const breeds = await Promise.all( 
       breedNames.map((breedName) => 
         this.breedsRepository.findOne({where: { breedName: breedName }})
@@ -69,7 +88,7 @@ export class DayService {
     return day
   }
 
-  async updateOne(date: Date, imageUrl: string | null = "", breedNames: string[] | null) {
+  async updateOne(date: Date, image: any | null = null, breedNames: string[] | null) {
     const day = await this.daysRepository.findOne({where: {date: date}});
     if (!day) {
       throw new NotFoundException("Day not found.");
@@ -89,13 +108,20 @@ export class DayService {
       })
     }
 
-    if (imageUrl) {
-      await this.daysRepository.update(day.id, { mixBreedImageURL: imageUrl })
+    if (image) {
+      await unlink(day.mixBreedImagePath);
+      await this.daysRepository.update(day.id, { mixBreedImagePath: image.path })
     }
 
   }
 
-  deleteOne(id: number) {
-    this.daysRepository.delete(id);
+  async deleteOne(id: number) {
+    const day = await this.daysRepository.findOne({where: {id: id}});
+    if (!day) {
+      throw new NotFoundException("Day not found.");
+    }
+    await unlink(day.mixBreedImagePath);
+    await this.daysRepository.delete(id);
+    return { message: "Day deleted successfully." };
   }
 }

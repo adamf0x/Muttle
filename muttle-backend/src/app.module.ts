@@ -18,6 +18,8 @@ import { RefreshToken } from './refreshToken/refresh-token.entity.js';
 import { JwtRefreshGuard } from './auth/guards/jwt-refresh-guard.js';
 import { UserDayPlayModule } from './UserDayPlay/userDayPlay.module.js';
 import { UserDayPlay } from './UserDayPlay/userDayPlay.entity.js';
+import { ServeStaticModule } from '@nestjs/serve-static';
+import { join } from 'path';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -40,6 +42,10 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: '.env'
+    }),
+    ServeStaticModule.forRoot({
+      rootPath: join(import.meta.dirname, '..', 'uploads'),
+      serveRoot: '/uploads',
     }),
     DayModule,
     AuthModule,

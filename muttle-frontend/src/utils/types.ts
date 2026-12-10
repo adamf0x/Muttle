@@ -8,7 +8,7 @@ export type Breed = {
 export type Day = {
   id: number,
   date: Date,
-  mixBreedImageURL: string,
+  mixBreedImagePath: string,
   breeds: Breed[]
 }
 

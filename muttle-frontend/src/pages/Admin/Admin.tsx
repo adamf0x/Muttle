@@ -4,8 +4,9 @@ import api from "../../api";
 import type { Breed, Day } from "../../utils/types";
 import { Form, useRouteLoaderData } from "react-router";
 import { keepPreviousData, useMutation, useQueries } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Loading from "../../components/Loading";
+import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 
 export default function Admin() {
 
@@ -15,6 +16,7 @@ export default function Admin() {
     const [snackbarOpen, setSnackbarOpen] = useState<boolean>(false);
     const [snackbarMessage, setSnackbarMessage] = useState<string>("");
     const [daysPage, setDaysPage] = useState<number>(1);
+    const [preview, setPreview] = useState<string | null>(null);
 
     const { token } = useRouteLoaderData("root");
 
@@ -37,7 +39,7 @@ export default function Admin() {
     const days = results[1].data;
 
     const mutation = useMutation({
-        mutationFn: ({ imageUrl, breedNames }: {imageUrl: string, breedNames: string[]}) => api.post("/days/create", { imageUrl, breedNames}, { headers: { Authorization: `Bearer ${token}` }}),
+        mutationFn: ({ image, breedNames }: {image: File | null, breedNames: string[]}) => api.post("/days/create", { image, breedNames}, { headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'multipart/form-data' } }),
         onSuccess: () => {
             setSnackbarMessage("New day created");
             setSnackbarOpen(true);
@@ -48,9 +50,20 @@ export default function Admin() {
         }
     })
 
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        setPreview((prev) => {
+            if (prev) URL.revokeObjectURL(prev);
+            return URL.createObjectURL(file);
+        });
+    };
+
     const submitNewBreed = async (event: React.SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
-        const imageUrl = event.currentTarget.imageURL.value;
+        const formData = new FormData(event.currentTarget);
+        const imageFile = formData.get("image") as File | null;
         const breedNames = breedInputs.map((breedInput, idx) => {
             const breedName = breedInput.breedName;
             if (!breedName.trim()) {
@@ -61,7 +74,12 @@ export default function Admin() {
                 return breedName;
             }
         })
-        await mutation.mutateAsync({ imageUrl: imageUrl, breedNames: breedNames });  
+        if (!imageFile) {
+            setSnackbarMessage("No image file selected");
+            setSnackbarOpen(true);
+            throw Error("Error creating new day. No image file selected");
+        }
+        await mutation.mutateAsync({ image: imageFile, breedNames: breedNames });  
     };
 
     const handleSnackbarClose = () => setSnackbarOpen(false);
@@ -88,11 +106,16 @@ export default function Admin() {
         newInputs.splice(index, 1);
         setBreedInputs(newInputs);
     };
+
+    useEffect(() => {
+        return () => {
+            if (preview) URL.revokeObjectURL(preview);
+        };
+    }, [preview]);
     
     return (
         <Container className={admin.adminContainer}>
             <Container className={admin.adminColumn}>
-                <Typography sx={{"paddingBlockEnd": "50px"}}>Remember to use the reddit preview image url and not the regular image url.</Typography>
                 <Snackbar
                     open={snackbarOpen}
                     autoHideDuration={3000} // 3 seconds
@@ -104,7 +127,34 @@ export default function Admin() {
                     </Alert>
                 </Snackbar>
                 <Form className={admin.adminForm} onSubmit={submitNewBreed}>
-                    <Input type="text" placeholder="image url" name="imageURL"/>
+                    <Button
+                    component="label"
+                    role={undefined}
+                    variant="contained"
+                    tabIndex={-1}
+                    startIcon={<CloudUploadIcon />}>
+                        Upload Image
+                        <Input type="file" sx={{display: "none"}} name="image" onChange={handleFileChange}/>
+                    </Button>
+                    {preview &&
+                        <>
+                            <Typography variant="body2" sx={{ mt: 1, mb: 1 }}>
+                                Preview:
+                            </Typography>
+                            <Box
+                                component="img"
+                                src={preview}
+                                alt="Preview"
+                                sx={{
+                                    maxWidth: 300,
+                                    maxHeight: 300,
+                                    borderRadius: 2,
+                                    border: '1px solid',
+                                    borderColor: 'divider',
+                                    objectFit: 'cover',
+                            }}/>
+                        </>
+                    }
                     { 
                         breedInputs.map((_, idx) => 
                         <Box key={idx} className={admin.breedInput}>
