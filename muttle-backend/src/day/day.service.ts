@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Like, Not, Repository } from 'typeorm';
 import { Day } from './day.entity.js';
 import { format } from 'date-fns'
 import { Breed } from '../breed/breed.entity.js';
@@ -67,8 +67,12 @@ export class DayService {
     }
   }
 
-  findRandom(): Promise<Day | null> {
-    return this.daysRepository.createQueryBuilder("day").leftJoinAndSelect("day.breeds", "breed").orderBy("RANDOM()").getOne();
+  async findRandom(): Promise<Day | null> {
+    let day = await this.daysRepository.createQueryBuilder("day").leftJoinAndSelect("day.breeds", "breed").where("day.mixBreedImagePath LIKE 'uploads%'").orderBy("RANDOM()").getOne();
+    if (!day) {
+      throw new Error("No days found.");
+    }
+    return day;
   }
 
   async createOne(image: any, breedNames: string[]) {
@@ -128,5 +132,13 @@ export class DayService {
     await unlink(day.mixBreedImagePath);
     await this.daysRepository.delete(id);
     return { message: "Day deleted successfully." };
+  }
+
+  async cleanUp() {
+    const days = await this.daysRepository.find({ where: { mixBreedImagePath: Not(Like("uploads%")) } });
+    for (const day of days) {
+      await this.daysRepository.delete(day.id);
+    }
+    return { message: "Clean up completed successfully." };
   }
 }

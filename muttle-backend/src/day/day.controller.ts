@@ -92,4 +92,11 @@ export class DayController {
     delete(@Body() id: number) {
         this.dayService.deleteOne(id);
     }
+
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles([Role.ADMIN])
+    @Delete('/clean-up')
+    cleanUp() {
+        this.dayService.cleanUp();
+    }
 }
