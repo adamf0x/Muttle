@@ -158,6 +158,14 @@ export default function Game( { mode } : { mode: string }) {
                         setUnguessedBreeds(breedNames);
                     }
                 })
+            } else if (mode === "random") {
+                setUnguessedBreeds(breedNames);
+                setGuesses(Array(8).fill(0));
+                setGuessedBreeds([]);
+                setNumCorrectGuesses(0);
+                setShownHints([]);
+                setGameWon(false);
+                setGameLost(false);
             }
         }
     }, [breedToGuess])
